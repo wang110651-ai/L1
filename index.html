@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>馬達加斯加：生態探險閱讀挑戰</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        jungle: {
+                            light: '#e8f5e9',
+                            DEFAULT: '#4caf50',
+                            dark: '#2e7d32',
+                        },
+                        earth: {
+                            light: '#fff8e1',
+                            DEFAULT: '#ffb300',
+                            dark: '#ff8f00',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f0fdf4; /* Very light green background */
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23dcfce7" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+        }
+        
+        /* Fun bouncy animation for feedback */
+        @keyframes bounce-sm {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-sm {
+            animation: bounce-sm 0.5s ease-in-out;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(5px);
+            border-color: #4caf50;
+        }
+        
+        /* Hide scrollbar for a cleaner look but keep functionality */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #81c784;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="bg-jungle-dark text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-black flex items-center gap-2">
+                <i class="fas fa-binoculars text-earth"></i> 
+                馬達加斯加閱讀挑戰
+            </h1>
+            <div class="flex gap-2">
+                <div class="bg-white text-jungle-dark px-3 py-2 md:px-4 rounded-full font-bold shadow-inner flex items-center gap-1 md:gap-2">
+                    <i class="fas fa-star text-earth"></i>
+                    <span class="hidden sm:inline">分數:</span> <span id="scoreDisplay" class="text-xl">0</span>
+                </div>
+                <div class="bg-white text-earth-dark px-3 py-2 md:px-4 rounded-full font-bold shadow-inner flex items-center gap-1 md:gap-2" title="剩餘提示次數">
+                    <i class="fas fa-lightbulb text-earth"></i>
+                    <span class="hidden sm:inline">提示:</span> <span id="hintDisplay" class="text-xl">2</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl mx-auto w-full p-4 md:p-6 flex flex-col gap-6 mt-4">
+        
+        <!-- Welcome & Instructions -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg border-t-4 border-earth">
+            <h2 class="text-2xl font-bold text-jungle-dark mb-2">小探險家，歡迎來到測驗營地！ 🏕️</h2>
+            <p class="text-gray-600">請根據《馬達加斯加，出發！》課文內容回答下面的 10 道問題。準備好了嗎？我們出發吧！</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="space-y-6 pb-12">
+            <!-- Questions will be injected here by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Celebration Modal (Hidden by default) -->
+    <div id="celebrationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform scale-95 transition-transform duration-300">
+            <div class="text-6xl mb-4" id="modalIcon">🏆</div>
+            <h2 class="text-3xl font-black text-jungle-dark mb-2" id="modalTitle">挑戰完成！</h2>
+            <p class="text-xl text-gray-600 mb-6">你的總分是：<span id="finalScore" class="font-bold text-earth text-3xl">0</span> 分</p>
+            <button onclick="location.reload()" class="w-full bg-jungle text-white font-bold py-3 rounded-xl hover:bg-jungle-dark transition">
+                再挑戰一次
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // Quiz Data (Combined without category separation)
+        const quizData = [
+            {
+                id: 1,
+                question: "根據課文，為什麼馬達加斯加被稱為著名的「生物多樣性熱點」？",
+                options: [
+                    "因為這座島嶼長期與鄰近大陸隔離，生物獨立演化，擁有極高比例的特有種。",
+                    "因為這裡的氣候非常炎熱，適合各種熱帶生物居住。",
+                    "因為當地政府從世界各地引進了許多珍奇的野生動物。",
+                    "因為島上擁有和非洲大陸完全相同的動物種類。"
+                ],
+                correctAnswer: 0,
+                rationale: "課文明確指出，地理區隔導致生物獨立演化，島上近90%是特有種，因此成為生物多樣性熱點。",
+                hint: "請回想課文第一段提到的地理環境特徵，以及「特有種」這個關鍵詞。"
+            },
+            {
+                id: 2,
+                question: "作者抵達首都安塔那那利弗後，嚮導建議他們在前往國家公園前先做什麼準備？",
+                options: [
+                    "先換好馬島的錢幣（阿里亞里）。",
+                    "先去購買大量的防蚊液與藥品。",
+                    "先預訂好國家公園的門票。",
+                    "先學習當地的問候語。"
+                ],
+                correctAnswer: 0,
+                rationale: "這是課文中嚮導給予作者一行人的具體建議，以便後續行程使用。",
+                hint: "這是一個關於「交易媒介」的準備工作，在旅行中買東西非常重要喔！"
+            },
+            {
+                id: 3,
+                question: "「撒旦葉尾守宮」的身體特徵（如枯葉般的尾巴、眼上的小角）主要有什麼功能？",
+                options: [
+                    "幫助牠偽裝融入環境，便於捕食並騙過掠食者。",
+                    "用鮮豔的顏色來警告敵人不要靠近。",
+                    "巨大的尾巴可以幫助牠在樹林間滑翔。",
+                    "眼上的小角可以用來攻擊競爭對手。"
+                ],
+                correctAnswer: 0,
+                rationale: "這些特徵讓牠能完美偽裝成枯葉，達到隱蔽自己、伏擊獵物及躲避敵人的效果。",
+                hint: "這種動物是夜行性的，想想看把尾巴變成「枯葉」的樣子是為了什麼？"
+            },
+            {
+                id: 4,
+                question: "根據課文，變色龍在「白天」與「夜晚」的活動位置有何不同？",
+                options: [
+                    "白天爬上樹冠頂層覓食，晚上掛在低處樹枝睡覺。",
+                    "白天躲在洞穴休息，晚上出來捕食。",
+                    "白天在地面活動，晚上爬到樹頂躲避敵人。",
+                    "整天都待在同一個位置不動，等待獵物上門。"
+                ],
+                correctAnswer: 0,
+                rationale: "課文詳細描述了變色龍的日夜垂直移動習性：白天高處覓食，夜晚低處休息（兩公尺以下）。",
+                hint: "注意課文中提到的時間點（天亮後、晚上）與高度變化（樹冠頂層、兩公尺以下）。"
+            },
+            {
+                id: 5,
+                question: "作者在河邊餐廳用餐時，被什麼聲音吸引而停下動作聆聽？",
+                options: [
+                    "大狐猴宣示主權的呼叫聲。",
+                    "河流湍急的水流聲。",
+                    "當地原住民的傳統歌唱聲。",
+                    "樹上變色龍移動的沙沙聲。"
+                ],
+                correctAnswer: 0,
+                rationale: "課文描寫了清晨用餐時，遠方傳來大狐猴多變且震撼的叫聲。",
+                hint: "這個聲音來自一種靈長類動物，聲音被形容為有時像獨奏，有時像合唱團。"
+            },
+            {
+                id: 6,
+                question: "作者原本以為馬達加斯加居民都是非洲人種，這是基於什麼原因產生的誤解？",
+                options: [
+                    "因為馬達加斯加位於非洲東南部，地理位置鄰近非洲大陸。",
+                    "因為馬達加斯加曾經是法國的殖民地。",
+                    "因為出發前閱讀的旅遊書寫錯了。",
+                    "因為嚮導在電話中給了錯誤的資訊。"
+                ],
+                correctAnswer: 0,
+                rationale: "作者是依據「地理位置」進行直覺推測，直到觀察到居民特色與聽嚮導解說才導正觀念。",
+                hint: "這是一個直覺的地理推論，通常我們會認為靠近哪個大陸，居民就會像那個大陸的人。"
+            },
+            {
+                id: 7,
+                question: "作者看著平坦草地自問：「如果森林都消失了，那麼生物去哪兒了？」這句話透露出什麼心情？",
+                options: [
+                    "對棲息地破壞的擔憂與對生物生存的難過。",
+                    "對能夠看到廣闊草原景色的興奮。",
+                    "對嚮導沒有帶他們去森林的不滿。",
+                    "對現代化開發帶來的便利感到欣慰。"
+                ],
+                correctAnswer: 0,
+                rationale: "這句話反映了作者看到森林消失後的焦慮，擔心野生動物失去家園無處可去。",
+                hint: "請感受作者問句背後的情緒，他是關心環境還是單純覺得風景很漂亮？"
+            },
+            {
+                id: 8,
+                question: "嚮導提醒「該把活動空間與時間還給野生動物」，這句話代表了什麼生態觀念？",
+                options: [
+                    "尊重自然，人類不應過度打擾動物的作息。",
+                    "安全第一，夜晚的森林太過危險。",
+                    "效率至上，要趕快回去準備明天的行程。",
+                    "資源有限，手電筒的電池快要用完了。"
+                ],
+                correctAnswer: 0,
+                rationale: "這句話強調人類在森林裡只是「訪客」，應適可而止，展現對野生動物生存權的尊重。",
+                hint: "想一想，在國家公園這個環境中，誰是主人？誰是客人？"
+            },
+            {
+                id: 9,
+                question: "課文形容變色龍「動作緩慢如紳士，吐出舌頭覓食時卻快如閃電」，這種寫法有什麼效果？",
+                options: [
+                    "利用強烈的對比，突顯變色龍獨特且生動的形象。",
+                    "說明變色龍是一種個性非常急躁的動物。",
+                    "暗示觀察變色龍需要非常好的眼力。",
+                    "強調變色龍非常危險，人類不應靠近。"
+                ],
+                correctAnswer: 0,
+                rationale: "「緩慢」與「快如閃電」形成鮮明對比（對比修辭），讓讀者對變色龍的反差行為印象深刻。",
+                hint: "這是一種修辭技巧，將兩個截然不同的特質放在一起比較，可以讓文章變得怎樣？"
+            },
+            {
+                id: 10,
+                question: "根據文章最後一段，作者寫下這趟旅程的最終目的是什麼？",
+                options: [
+                    "分享經驗，喚起大眾對稀有物種與生態保育的重視。",
+                    "炫耀自己去過馬達加斯加這個特別的地方。",
+                    "推薦大家去馬達加斯加購買當地的特產。",
+                    "紀錄自己在旅途中遇到的各種驚險挑戰。"
+                ],
+                correctAnswer: 0,
+                rationale: "作者希望透過分享所見所聞，讓大家知道物種岌岌可危，並呼籲身為地球一份子應落實維護生態。",
+                hint: "看文章的最後幾句，作者希望讀者身為「地球的一分子」應該做些什麼？"
+            }
+        ];
+
+        // App State
+        let score = 0;
+        let answeredQuestions = new Set();
+        let questionsAnsweredCount = 0;
+        const totalQuestions = quizData.length;
+        let hintsUsed = 0;
+        const maxHints = 2;
+        let revealedHints = new Set();
+
+        // Initialize
+        window.onload = () => {
+            renderQuestions();
+        };
+
+        // Render All Questions
+        function renderQuestions() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = ''; 
+
+            quizData.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-6 shadow-md border-2 border-transparent transition-all duration-300`;
+                card.id = `question-card-${q.id}`;
+
+                // Header & Question Text
+                let html = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-jungle text-white text-sm font-bold px-3 py-1 rounded-full">
+                            第 ${index + 1} 題
+                        </span>
+                        <button id="hint-btn-${q.id}" onclick="toggleHint(${q.id})" class="text-gray-400 hover:text-earth transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1" title="消耗 1 次提示機會">
+                            <i class="fas fa-lightbulb text-lg"></i> 提示
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 leading-relaxed">${q.question}</h3>
+                    
+                    <!-- Hint Box -->
+                    <div id="hint-${q.id}" class="hidden bg-earth-light border border-earth-dark text-earth-dark p-3 rounded-xl mb-4 text-sm font-semibold">
+                        💡 提示：${q.hint}
+                    </div>
+
+                    <div class="space-y-3" id="options-${q.id}">
+                `;
+
+                // Render Options
+                q.options.forEach((opt, optIndex) => {
+                    html += `
+                        <button 
+                            id="btn-${q.id}-${optIndex}"
+                            onclick="checkAnswer(${q.id}, ${optIndex})" 
+                            class="option-btn w-full text-left p-4 rounded-xl border-2 border-gray-100 bg-gray-50 text-gray-700 font-medium hover:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            <span class="inline-block w-8 h-8 text-center leading-8 bg-gray-200 rounded-full mr-3 text-sm font-bold">${String.fromCharCode(65 + optIndex)}</span>
+                            ${opt}
+                        </button>
+                    `;
+                });
+
+                html += `</div>`;
+
+                // Feedback Box (Hidden initially)
+                html += `
+                    <div id="feedback-${q.id}" class="hidden mt-4 p-4 rounded-xl text-sm font-medium animate-bounce-sm text-center">
+                        <!-- Filled by JS -->
+                    </div>
+                `;
+
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+
+        // Toggle Hint visibility & Manage Hint limits
+        function toggleHint(questionId) {
+            const hintBox = document.getElementById(`hint-${questionId}`);
+            const hintBtn = document.getElementById(`hint-btn-${questionId}`);
+
+            if (revealedHints.has(questionId)) {
+                // 已解鎖過的提示，免費開關
+                hintBox.classList.toggle('hidden');
+            } else {
+                // 嘗試解鎖新提示
+                if (hintsUsed < maxHints) {
+                    hintsUsed++;
+                    revealedHints.add(questionId);
+                    
+                    // 更新 UI
+                    document.getElementById('hintDisplay').innerText = maxHints - hintsUsed;
+                    hintBox.classList.remove('hidden');
+                    hintBtn.classList.remove('text-gray-400');
+                    hintBtn.classList.add('text-earth-dark'); // 改變顏色表示已解鎖
+                    hintBtn.title = "收起/展開提示";
+                    
+                    // 如果次數用盡，禁用其他未解鎖的提示按鈕
+                    if (hintsUsed >= maxHints) {
+                        disableRemainingHints();
+                    }
+                }
+            }
+        }
+
+        function disableRemainingHints() {
+            quizData.forEach(q => {
+                if (!revealedHints.has(q.id)) {
+                    const btn = document.getElementById(`hint-btn-${q.id}`);
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.title = "提示次數已用盡";
+                    }
+                }
+            });
+        }
+
+        // Check Answer Logic
+        function checkAnswer(questionId, selectedIndex) {
+            if (answeredQuestions.has(questionId)) return; // Prevent double clicking
+
+            const questionData = quizData.find(q => q.id === questionId);
+            const isCorrect = selectedIndex === questionData.correctAnswer;
+            
+            // Mark as answered
+            answeredQuestions.add(questionId);
+            questionsAnsweredCount++;
+
+            // Disable all buttons in this question
+            const optionContainer = document.getElementById(`options-${questionId}`);
+            const buttons = optionContainer.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            // Style selected button
+            const selectedBtn = document.getElementById(`btn-${questionId}-${selectedIndex}`);
+
+            if (isCorrect) {
+                // Update Score (10 points per question)
+                score += 10;
+                document.getElementById('scoreDisplay').innerText = score;
+                
+                // Style correct selection
+                selectedBtn.classList.remove('border-gray-100', 'bg-gray-50');
+                selectedBtn.classList.add('border-jungle', 'bg-jungle-light', 'text-jungle-dark');
+                selectedBtn.innerHTML += `<i class="fas fa-check-circle float-right mt-1 text-xl text-jungle"></i>`;
+                
+                showFeedback(questionId, true, questionData.rationale);
+            } else {
+                // Style incorrect selection ONLY
+                selectedBtn.classList.remove('border-gray-100', 'bg-gray-50');
+                selectedBtn.classList.add('border-red-400', 'bg-red-50', 'text-red-700');
+                selectedBtn.innerHTML += `<i class="fas fa-times-circle float-right mt-1 text-xl text-red-500"></i>`;
+                
+                // NOTE: Do NOT highlight correct answer or show rationale per user request
+                showFeedback(questionId, false, null);
+            }
+
+            // Check if all questions are answered
+            if (questionsAnsweredCount === totalQuestions) {
+                setTimeout(showCelebration, 1500);
+            }
+        }
+
+        // Show Explanation/Feedback
+        function showFeedback(questionId, isCorrect, rationale) {
+            const feedbackBox = document.getElementById(`feedback-${questionId}`);
+            feedbackBox.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-jungle-light', 'text-jungle-dark', 'border', 'border-jungle');
+                feedbackBox.innerHTML = `<strong>🎉 答對了！太棒了！</strong><br><p class="mt-2 text-gray-700 text-left">${rationale}</p>`;
+            } else {
+                feedbackBox.classList.add('bg-gray-100', 'text-gray-600', 'border', 'border-gray-300');
+                feedbackBox.innerHTML = `<strong>🤔 哎呀，答錯了喔！繼續挑戰下一題吧！</strong>`;
+            }
+        }
+
+        // End of Quiz Celebration
+        function showCelebration() {
+            document.getElementById('finalScore').innerText = score;
+            const modal = document.getElementById('celebrationModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            
+            // Customize message based on score
+            if (score === 100) {
+                icon.innerText = '🏆';
+                title.innerText = '完美過關！';
+            } else if (score >= 80) {
+                icon.innerText = '🌟';
+                title.innerText = '表現優異！';
+            } else if (score >= 60) {
+                icon.innerText = '👍';
+                title.innerText = '順利完成！';
+            } else {
+                icon.innerText = '💪';
+                title.innerText = '再接再厲！';
+            }
+
+            modal.classList.remove('hidden');
+            // Add a little pop effect to the inner box
+            setTimeout(() => {
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 10);
+        }
+
+    </script>
+</body>
+</html>
